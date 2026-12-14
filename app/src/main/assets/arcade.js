@@ -16,7 +16,7 @@
     pedal:'M6 1h6v2h2v10h-2v2H4v-2H2v-3h2V5h2z M8 4v5h1V4z M11 4v5h1V4z',
     star:'M7 1h2v3h2v2h4v2h-2v2h-2v4H9v-2H7v2H5v-4H3V8H1V6h4V4h2z'
   };
-  library.push({id:'mario',title:'Марио · Мир 1–1',genre:'Платформер',color:'#ffca85',unit:' очк.',caption:'Доберись до флага и замка.',hint:'Удерживай прыжок, чтобы прыгнуть выше. Нажми ▼ на трубе, чтобы найти секрет.'});
+  library.push({id:'mario',title:'Марио · Мир 1–1',genre:'Платформер',color:'#ffca85',unit:' очк.',caption:'Доберись до флага и замка.',hint:Platform.surfaceHint});
   library.push({id:'paint',title:'Раскраска',genre:'Мастерская',color:'#f9ba97',caption:'Раскрась свой витраж.',hint:'Начни мазок внутри детали. Включи «За контур», чтобы свободно провести кистью через весь рисунок.'});
   function icon(name) {
     return '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="'+paths[name]+'"/></svg>';
@@ -258,6 +258,10 @@
     if(mode!=='play' || current.id!=='reef')return;
     unlockAudio();game.feed();
   };
+  function gameHint(text) {
+    $('hint').textContent=text;
+    $('world').setAttribute('aria-label',current.title+'. '+text);
+  }
   function openGame(item,button) {
     stopFireworks();
     $('play').classList.toggle('road-play',item.id==='road');
@@ -267,8 +271,7 @@
     release();current=item;lastCard=button;unlockAudio();sound('open');
     $('library').hidden=true;$('play').hidden=false;$('overlay').hidden=true;
     document.body.classList.add('playing');document.documentElement.style.setProperty('--accent',item.color);
-    $('game-title').textContent=item.title;$('hint').textContent=item.hint;
-    $('world').setAttribute('aria-label',item.title+'. '+item.hint);
+    $('game-title').textContent=item.title;gameHint(item.hint);
     $('hint').hidden=item.id==='reef'||item.id==='road';
     const instrument=item.id==='piano';
     $('feed').hidden=item.id!=='reef';
@@ -281,7 +284,7 @@
     mode='play';lastHud='';
     if(painting) game=Coloring.open($('paint'),read,write,rinseSound);
     else if(instrument) game=Piano.open($('piano'),()=>{unlockAudio();return audible?audio:null;},()=>mode==='play');
-    else game=Games[item.id]({hud,finish,sound,engine});
+    else game=Games[item.id]({hud,finish,sound,engine,hint:gameHint});
     canvas.width=0;sizeWorld();window.scrollTo(0,0);
     if(item.id==='road'){showGarage();return;}
     startLoop();
