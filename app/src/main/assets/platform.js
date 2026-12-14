@@ -1,6 +1,9 @@
 // World coordinates are in blocks. Actors use their feet as their vertical origin.
 const Platform = (() => {
   const floor=13, pole=198.5, door=204.5;
+  const cave={ceiling:2,entryX:3.5,entryY:5,exitX:15,exitY:12};
+  const surfaceHint='Удерживай прыжок, чтобы прыгнуть выше. Нажми ▼ на четвёртой трубе, чтобы найти секрет.';
+  const caveHint='Выход справа: запрыгни на зелёную трубу, и Марио вернётся наверх.';
   const gaps=[[69,71],[86,89],[153,155]];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const key=(x,y)=>x+','+y;
@@ -35,11 +38,11 @@ const Platform = (() => {
     const put=(x,y,type)=>tiles.set(key(x,y),type);
     if(cellar){
       for(let x=0;x<18;x++){
-        put(x,13,'stone');put(x,2,'stone');
+        put(x,floor,'stone');put(x,cave.ceiling,'stone');
         if(x<2)for(let y=3;y<13;y++)put(x,y,'stone');
         if(x>=5 && x<=11){put(x,12,'brick');for(let y=8;y<=10;y++)items.push({type:'coin',x:x+.5,y:y+.8});}
       }
-      put(15,12,'pipe');put(16,12,'pipe');return {tiles,foes,items};
+      put(cave.exitX,cave.exitY,'rim');put(cave.exitX+1,cave.exitY,'rim');return {tiles,foes,items};
     }
     for(let x=0;x<212;x++)if(!gaps.some(([a,b])=>x>=a && x<b))put(x,floor,'ground');
     for(const x of [16,21,23,78,94,106,109,112,170])put(x,9,'coinBox');
@@ -76,7 +79,9 @@ const Platform = (() => {
     }
     function secret(enter){
       cellar=enter;map=enter?makeMap(true):surface;shots.length=0;sparks.length=0;
-      spawn(enter?3.5:164,enter?4:11);env.sound('wing');
+      // Leave space under the ceiling even when Mario is powered up.
+      spawn(enter?cave.entryX:164,enter?cave.entryY:11);
+      env.hint(enter?caveHint:surfaceHint);env.sound('wing');
     }
     function press(action,on){
       if(!on){held.delete(action);return;}
@@ -171,7 +176,7 @@ const Platform = (() => {
         p.y+=p.vy*dt;p.vy+=23*dt;
         if((delay-=dt)<=0){
           if(!lives){phase='done';env.finish('Игра окончена','Попробуй ещё раз пройти мир 1–1.',score);return;}
-          form=0;star=0;invul=1;cellar=false;map=surface=makeMap(false);clock=400;phase='play';coinBrickUntil=0;shots.length=sparks.length=0;bumps.clear();spawn(checkpoint?72:3,floor);
+          form=0;star=0;invul=1;cellar=false;map=surface=makeMap(false);clock=400;phase='play';coinBrickUntil=0;shots.length=sparks.length=0;bumps.clear();spawn(checkpoint?72:3,floor);env.hint(surfaceHint);
         }
       }else if(phase==='flag'){
         p.y=Math.min(floor,p.y+6*dt);flagY=Math.min(11,flagY+7*dt);
@@ -194,13 +199,14 @@ const Platform = (() => {
         const target=crouch?0:dir*(held.has('run')?10.3:6.4);
         const accel=ground?(dir?23:34):16;
         p.vx+=clamp(target-p.vx,-accel*dt,accel*dt);if(dir)facing=dir;
-        if(ground&&held.has('down')&&((!cellar&&p.x>57.3&&p.x<58.7&&Math.abs(p.y-9)<.02)||(cellar&&p.x>15.2&&p.x<16.8&&Math.abs(p.y-12)<.02))){secret(!cellar);return;}
+        if(!cellar&&ground&&held.has('down')&&p.x>57.3&&p.x<58.7&&p.y===9){secret(true);return;}
         if(ground&&jumpBuffer>0){p.vy=Math.abs(p.vx)>7?-16:-15.3;jumpBuffer=0;ground=false;env.sound('jump');}
         jumpBuffer-=dt;
         p.vy=Math.min(19,p.vy+(p.vy<0?(held.has('jump')?24:60):34)*dt);
         const oldFeet=p.y,contact=move(p,dt,true);ground=contact.land;if(contact.wall)p.vx=0;
         p.x=clamp(p.x,cam+p.w/2,(cellar?17:210)-p.w/2);
         cam=Math.max(cam,clamp(p.x-view*.39,0,Math.max(0,(cellar?18:211)-view)));
+        if(cellar&&ground&&p.y===cave.exitY&&p.x>cave.exitX+.2&&p.x<cave.exitX+1.8){secret(false);return;}
         if(!cellar&&p.x>72)checkpoint=true;
         if(p.y>16){die();return;}
         for(const s of shots){
@@ -262,6 +268,11 @@ const Platform = (() => {
       for(let x=Math.floor(cam);x<=Math.ceil(cam+view);x++)for(let y=2;y<=13;y++){
         const t=map.tiles.get(key(x,y));if(t){tile(c,x,y,t);if(y===13)tile(c,x,14,t);}
       }
+      if(cellar){
+        const x=cave.exitX+1,y=cave.exitY;
+        c.fillStyle='#bcffd8';c.font='bold .56px sans-serif';c.textAlign='center';c.fillText('Выход',x,y-1.6);
+        c.beginPath();c.moveTo(x-.24,y-1.38);c.lineTo(x+.24,y-1.38);c.lineTo(x,y-1.08);c.fill();
+      }
       for(const a of map.items){
         if(a.dead||a.x<cam-1||a.x>cam+view+1)continue;
         const x=a.x,y=a.y;
@@ -288,5 +299,5 @@ const Platform = (() => {
     }
     return {resize,update,draw,press,release(){held.clear();jumpBuffer=0;}};
   }
-  return {play,cover};
+  return {play,cover,surfaceHint};
 })();

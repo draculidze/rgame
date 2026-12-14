@@ -14,7 +14,7 @@
         <canvas id="brand-icon" width="32" height="24" aria-hidden="true"></canvas>
         <span>POCKET<span class="brand-tail">ARCADE</span></span>
       </button>
-      <button id="sound" class="sound" aria-label="Выключить звук" aria-pressed="true"><span class="icon" data-icon="sound"></span><span id="sound-label">Звук вкл.</span></button>
+      <button id="sound-settings" class="sound" type="button" aria-haspopup="dialog" aria-controls="sound-dialog"><span class="icon" data-icon="sound"></span>Звук</button>
     </div>
   </header>
   <main>
@@ -29,7 +29,6 @@
       <div class="play-heading">
         <button id="library-back" class="square" aria-label="К выбору игр"><span class="icon" data-icon="back"></span></button>
         <h1 id="game-title"></h1>
-        <button id="motor-toggle" class="sound" hidden></button>
         <button id="pause" class="square" aria-label="Пауза"><span class="icon" data-icon="pause"></span></button>
       </div>
       <div id="frame">
@@ -37,6 +36,12 @@
         <div id="piano" hidden></div>
         <div id="paint" hidden></div>
         <div id="hud"></div>
+        <div id="garage" hidden>
+          <div class="dialog" role="group" aria-labelledby="garage-title">
+            <h2 id="garage-title">Выбери машину</h2>
+            <div id="road-cars"></div>
+          </div>
+        </div>
         <div id="overlay" hidden>
           <canvas id="fireworks" hidden aria-hidden="true"></canvas>
           <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
@@ -47,7 +52,13 @@
           </div>
         </div>
       </div>
-      <div id="controls"><p id="hint"></p><button id="gas" hidden><span class="icon" data-icon="pedal"></span> Газ</button></div>
+      <div id="controls"><p id="hint"></p><button id="feed" type="button" class="main-button" hidden>Покормить</button>
+        <div id="road-pad" role="group" aria-label="Управление машиной" hidden>
+          <button id="road-left" data-road="left" aria-label="Влево" aria-keyshortcuts="ArrowLeft A"><span class="icon" data-icon="back"></span></button>
+          <button id="road-right" data-road="right" aria-label="Вправо" aria-keyshortcuts="ArrowRight D"><span class="icon" data-icon="back"></span></button>
+          <button id="gas" data-road="gas" aria-keyshortcuts="Space ArrowUp W"><span class="icon" data-icon="pedal"></span> Газ</button>
+        </div>
+      </div>
       <div id="platform-pad" hidden aria-label="Управление Марио">
         <button data-move="left" aria-label="Влево">◀</button><button data-move="right" aria-label="Вправо">▶</button>
         <button data-move="down" aria-label="Присесть или войти в трубу">▼</button>
@@ -55,6 +66,19 @@
       </div>
     </section>
   </main>
+  <dialog id="sound-dialog" class="dialog" aria-labelledby="sound-title">
+    <h2 id="sound-title">Настройки звука</h2>
+    <div class="sound-options">
+      <button id="sound" class="sound" type="button" aria-pressed="true">
+        <span>Звук в играх</span><strong aria-hidden="true"></strong>
+      </button>
+      <button id="motor-toggle" class="sound" type="button" aria-pressed="true">
+        <span>Мотор в «Перекрёстках»</span><strong aria-hidden="true"></strong>
+      </button>
+    </div>
+    <p id="sound-muted" hidden>Звук мотора тоже выключен, пока выключен общий звук.</p>
+    <button id="sound-done" class="main-button" type="button" autofocus>Готово</button>
+  </dialog>
   <script src="pixels.js"></script>
   <script src="fruit.js"></script>
   <script src="platform.js"></script>
